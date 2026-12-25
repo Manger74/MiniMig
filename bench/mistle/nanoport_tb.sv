@@ -8,7 +8,8 @@ reg reset=1;
 reg ss=1, sck=0, mosi=0; wire miso;
 wire sys_s, hid_s, osd_s, sdc_s, start, net_s; wire [7:0] dout;
 wire [7:0] net_din; wire sck_rd; wire [10:0] sck_idx; wire [7:0] sck_q;
-mcu_spi #(.NANOPORT(1)) spi(.clk(clk),.reset(reset),.spi_io_ss(ss),.spi_io_clk(sck),.spi_io_din(mosi),.spi_io_dout(miso),
+mcu_spi #(.NANOPORT(1)) spi(.clk(clk),.reset(reset),.spi_io_ss(ss),.spi_io_clk(sck),.spi_io_din(mosi),
+  .spi_io_dout(miso),
  .mcu_sys_strobe(sys_s),.mcu_hid_strobe(hid_s),.mcu_osd_strobe(osd_s),.mcu_sdc_strobe(sdc_s),.mcu_start(start),
  .mcu_sys_din(8'h11),.mcu_hid_din(8'h22),.mcu_osd_din(8'h33),.mcu_sdc_din(8'h44),
  .mcu_net_strobe(net_s),.mcu_net_din(net_din),.net_sck_rd(sck_rd),.net_sck_idx(sck_idx),.net_sck_q(sck_q),
@@ -47,10 +48,12 @@ task spi_end; begin #50 ss=1; #200; end endtask
 integer i, errors=0, n; reg [7:0] b0,b1,b2,b3; reg [15:0] len;
 reg [7:0] frame [0:1600];
 
-task check(input cond, input [255:0] msg); begin if(!cond) begin errors=errors+1; $display("FAIL %0s @%0t", msg, $time); end end endtask
+task check(input cond, input [255:0] msg); begin if(!cond) begin errors=errors+1; $display("FAIL %0s @%0t", msg,
+  $time); end end endtask
 
 task mcu_status; begin
- spi_begin; spi_byte(5); spi_byte(0); spi_byte(0); b0=rx; spi_byte(0); b1=rx; spi_byte(0); b2=rx; spi_byte(0); b3=rx; spi_end;
+ spi_begin; spi_byte(5); spi_byte(0); spi_byte(0); b0=rx; spi_byte(0); b1=rx; spi_byte(0); b2=rx; spi_byte(0); b3=rx;
+   spi_end;
 end endtask
 
 task test_round(input integer flen, input integer gp, input real hp);
@@ -72,7 +75,8 @@ task test_round(input integer flen, input integer gp, input real hp);
   spi_begin; spi_byte(5); spi_byte(2);
   spi_byte(0); len[15:8]=rx; spi_byte(0); len[7:0]=rx;
   check(len===flen, "tx len");
-  for(k=0;k<flen;k=k+1) begin spi_byte(0); if(rx!==frame[k]) begin errors=errors+1; if(errors<10) $display("FAIL tx byte %0d %h!=%h", k, rx, frame[k]); end end
+  for(k=0;k<flen;k=k+1) begin spi_byte(0); if(rx!==frame[k]) begin errors=errors+1; if(errors<10)
+    $display("FAIL tx byte %0d %h!=%h", k, rx, frame[k]); end end
   spi_end;
   spi_begin; spi_byte(5); spi_byte(3); spi_end;
   mcu_status; check(b2[3:0]==0, "tx done");
@@ -86,7 +90,8 @@ task test_round(input integer flen, input integer gp, input real hp);
   cpu_rd(16'hC004); n = rdv[3:0];
   cpu_rd(n*16'h800); check(rdv==flen, "rx len");
   for(k=0;k<flen;k=k+2) begin cpu_rd(n*16'h800+2+k);
-    if(rdv[15:8]!==frame[flen-1-k] || (k+1<flen && rdv[7:0]!==frame[flen-2-k])) begin errors=errors+1; if(errors<10) $display("FAIL rx word %0d %h", k, rdv); end end
+    if(rdv[15:8]!==frame[flen-1-k] || (k+1<flen && rdv[7:0]!==frame[flen-2-k])) begin errors=errors+1; if(errors<10)
+      $display("FAIL rx word %0d %h", k, rdv); end end
   cpu_wr(16'hC006,0,0,0);
   cpu_rd(16'hC002); check(rdv[3:0]==0, "rx acked");
   @(posedge clk); check(int2==0, "int2 off");
@@ -99,7 +104,8 @@ initial begin
  half=25; gap=0;
  mcu_status;  // settles the X state of the simulation
  // info: link + mac
- spi_begin; spi_byte(5); spi_byte(4); spi_byte(1); spi_byte(8'h02); spi_byte(8'h11); spi_byte(8'h22); spi_byte(8'h33); spi_byte(8'h44); spi_byte(8'h55); spi_end;
+ spi_begin; spi_byte(5); spi_byte(4); spi_byte(1); spi_byte(8'h02); spi_byte(8'h11); spi_byte(8'h22); spi_byte(8'h33);
+   spi_byte(8'h44); spi_byte(8'h55); spi_end;
  cpu_rd(16'hC000); check(rdv==16'h4E50, "id");
  cpu_rd(16'hC010); check(rdv==16'h0211, "mac0"); cpu_rd(16'hC014); check(rdv==16'h4455, "mac2");
  cpu_rd(16'hC002); check(rdv[15]==1, "link");
@@ -111,7 +117,8 @@ initial begin
  test_round(1515, 0, 10.4);   // 48 MHz back to back
  // ring full behaviour: put 5 frames, only 4 accepted
  half=25; gap=0;
- for(n=0;n<5;n=n+1) begin spi_begin; spi_byte(5); spi_byte(1); spi_byte(0); spi_byte(64); for(i=0;i<64;i=i+1) spi_byte(i); spi_end; end
+ for(n=0;n<5;n=n+1) begin spi_begin; spi_byte(5); spi_byte(1); spi_byte(0); spi_byte(64); for(i=0;i<64;i=i+1)
+   spi_byte(i); spi_end; end
  cpu_rd(16'hC002); check(rdv[3:0]==4, "rx full 4");
  mcu_status; check(b0[3]==1, "rx full flag"); check(b1[3:0]==0, "rx free 0");
  iack=1; @(posedge clk); iack=0; @(posedge clk);
