@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser()
 available = ['storage', 'sd_card', 'control', 'kickstart', 'sdram', 'flash', 'flash_dspi', 'flash_startup',
-             'native_osd', 'board_options']
+             'native_osd', 'nanoport', 'board_options']
 parser.add_argument('tests', nargs='*', choices=available)
 args = parser.parse_args()
 tests = args.tests or available
@@ -24,6 +24,7 @@ files = {
                     'rtl/usb_hid_host/rtl/ukp.sv', 'rtl/usb_hid_host/rtl/hid.sv',
                     'rtl/usb_hid_host/rtl/usb_hid_host_rom.v'],
   'native_osd': ['rtl/mistle/mistle_native_osd.v'],
+  'nanoport': ['rtl/mistle/mcu_spi.v', 'rtl/mistle/nanoport.v'],
   'storage': ['rtl/mistle/sdc_controller.sv', 'rtl/minimig/ide.v', 'rtl/minimig/ide_fifo.v'],
   'sd_card': ['rtl/mistle/mcu_spi.v', 'rtl/mistle/sd_card.v', 'rtl/mistle/sd_rw.v',
               'rtl/mistle/sdcmd_ctrl.v', 'sim/ebr_models.sv'],

@@ -134,6 +134,8 @@ set_false_path -to [get_cells {companion.spi.spi_data_in_readyD[0]}]
 # Bound just the held byte into the two ready-qualified destinations.
 set_max_delay 17.0 -from [get_cells {companion.spi.spi_data_in[*]}] -to [get_cells {companion.spi.spi_in_data[*]}]
 set_max_delay 17.0 -from [get_cells {companion.spi.spi_data_in[*]}] -to [get_cells {companion.spi.spi_target[*]}]
+# The network card's TX slot index only changes between SPI transactions.
+set_false_path -from [get_cells {virtual_top.minimig.gen_nanoport\.nanoport.tx_head[*]}] -to [get_clocks {companion_spi companion_spi_alt}]
 set_false_path -to [get_cells {osd_reset_sync[0]}]
 
 # USRMCLK drives the existing unshifted clk_28m. The reader launches on

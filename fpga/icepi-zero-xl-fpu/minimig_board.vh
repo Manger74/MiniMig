@@ -17,3 +17,6 @@
 
 // MC68881 coprocessor for the 68020 settings, see rtl/fpu/README.md.
 `define MINIMIG_FPU
+
+// SANA-II network card served by the FPGA Companion, see doc/NANOPORT.md.
+`define MINIMIG_NANOPORT

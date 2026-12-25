@@ -1,5 +1,7 @@
 // MiSTle FPGA Companion, native SD transport and control for the stable MiniMig core.
-module mistle_companion (
+module mistle_companion #(
+    parameter NANOPORT = 0
+) (
     input boot_rom_ready,
     output reg rom_override,
     input clk,
@@ -56,6 +58,16 @@ module mistle_companion (
     output sdc_strobe,
     output [8:0] sdc_addr,
     output [7:0] sdc_read_data,
+    // Network card, SPI target 5 and interrupt 5
+    output np_strobe,
+    output np_start,
+    output [7:0] np_data,
+    input [7:0] np_reply,
+    input np_irq,
+    output np_iack,
+    output np_sck_rd,
+    output [10:0] np_sck_idx,
+    input [7:0] np_sck_q,
     output [2:0] volume,
     output stereo_mix
 );
@@ -63,7 +75,12 @@ module mistle_companion (
   wire [7:0] data, sys_reply, hid_reply, sd_reply;
   wire [7:0] int_ack;
   wire hid_irq, sd_irq;
-  mcu_spi spi (
+  assign np_start = start;
+  assign np_data = data;
+  assign np_iack = int_ack[5];
+  mcu_spi #(
+      .NANOPORT(NANOPORT)
+  ) spi (
       .clk(clk),
       .reset(reset),
       .spi_io_ss(spi_csn),
@@ -79,7 +96,12 @@ module mistle_companion (
       .mcu_sys_din(sys_reply),
       .mcu_hid_din(hid_reply),
       .mcu_osd_din(8'h55),
-      .mcu_sdc_din(sd_reply)
+      .mcu_sdc_din(sd_reply),
+      .mcu_net_strobe(np_strobe),
+      .mcu_net_din(np_reply),
+      .net_sck_rd(np_sck_rd),
+      .net_sck_idx(np_sck_idx),
+      .net_sck_q(np_sck_q)
   );
   wire system_reset;
   wire [1:0] floppy_drives, cpu, chipmem, slowmem, fastmem, screen, filter, scanlines;
@@ -96,7 +118,7 @@ module mistle_companion (
       .data_in(data),
       .data_out(sys_reply),
       .int_out_n(irq_n),
-      .int_in({4'b0, sd_irq, 1'b0, hid_irq, 1'b0}),
+      .int_in({2'b0, NANOPORT && np_irq, 1'b0, sd_irq, 1'b0, hid_irq, 1'b0}),
       .int_ack(int_ack),
       .buttons(buttons),
       .system_reset(system_reset),

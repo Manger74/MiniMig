@@ -20,6 +20,7 @@ make xl-fpu
 ```
 
 `make xl-fpu` builds the Zero XL core with an [MC68881 FPU](rtl/fpu/README.md) for the 68020 CPU settings.
+It also contains the [NanoPort network card](doc/NANOPORT.md).
 
 Each build generates its compressed Companion menu from `config/amiga.xml`, then builds its own board project.
 Builds do not program the board. Bitstreams, resource reports and timing reports are in each board's
