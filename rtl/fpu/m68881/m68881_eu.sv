@@ -222,7 +222,7 @@ module m68881_eu
 	wire [1:0]  north_page = !ln[2] ? 2'd0 : (fmt == 2'd2) ? 2'd2 : ln[1] ? 2'd3 : 2'd1;
 	wire [66:0] north_raw;
 	wire [15:0] north_exp;
-	m68881_north north (.sel(selector), .page(north_page), .raw(north_raw), .exp(north_exp));
+	m68881_north north (.clk_sys, .sel(selector), .page(north_page), .raw(north_raw), .exp(north_exp));
 	wire [66:0] north_val = (!ln[2] && ln[1]) ? {north_exp[15], north_exp, 50'd0} : north_raw;
 
 	// Port read (P only).
