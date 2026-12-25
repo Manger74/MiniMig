@@ -253,17 +253,17 @@ module mistle_companion #(
   assign cfg_screen = screen;
   // Native primary master/slave remain configurable after media changes.
   assign cfg_ide = {2'b11, ide_enable};
-  reg [63:0] rtc_value;
-  reg rtc_toggle;
-  always @(posedge clk) begin
-    if (reset) begin
-      rtc_value  <= 64'b0;
-      rtc_toggle <= 0;
-    end else if (rtc_toggle != rtc[11]) begin
-      rtc_toggle <= rtc[11];
-      rtc_value[rtc[10:8]*8+:8] <= rtc[7:0];
-    end
-  end
-  assign rtc_data = rtc_value;
+`ifdef ENABLE_RTC
+  // Clock chip registers 0 to 12, 15 selects the 24 hour mode.
+  wire [51:0] rtc_regs;
+  minimig_rtc clock (
+      .clk(clk),
+      .rtc(rtc),
+      .regs(rtc_regs)
+  );
+  assign rtc_data = {4'h4, 8'h00, rtc_regs};
+`else
+  assign rtc_data = 64'b0;
+`endif
 endmodule
 // vim: ts=2 sw=2 tw=120 et
