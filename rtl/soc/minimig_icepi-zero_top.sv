@@ -237,8 +237,16 @@ module minimig_icepizero_top #(
   assign clk_rtg_5x = auxclks[0];
   assign clk_rtg = auxclks[1];
   assign clk_usb = auxclks[2];
-  wire spi_csn = spi_alt ?  gpio[8] : gpio[18];
-  wire spi_clk = spi_alt ? gpio[11] : gpio[24];
+  // Short spikes on clock or select shift the received bits, so filter both.
+  wire spi_csn, spi_clk;
+  spi_glitch_filter spi_csn_filter (
+      .in (spi_alt ? gpio[8] : gpio[18]),
+      .out(spi_csn)
+  );
+  spi_glitch_filter spi_clk_filter (
+      .in (spi_alt ? gpio[11] : gpio[24]),
+      .out(spi_clk)
+  );
   wire spi_din = spi_alt ? gpio[10] : gpio[25];
 `ifdef MINIMIG_NANOPORT
   localparam NANOPORT = 1;
