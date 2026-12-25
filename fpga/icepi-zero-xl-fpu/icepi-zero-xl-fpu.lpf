@@ -460,7 +460,8 @@ BLOCK PATH TO CELL "companion/spi/spi_data_in_readyD[0]";
 MAXDELAY FROM CELL "companion/spi/spi_data_in[*]" TO CELL "companion/spi/spi_in_data[*]" 17.000 NS ;
 MAXDELAY FROM CELL "companion/spi/spi_data_in[*]" TO CELL "companion/spi/spi_target[*]" 17.000 NS ;
 # The network card's TX slot index only changes between SPI transactions.
-BLOCK PATH FROM CELL "virtual_top/minimig/gen_nanoport.nanoport/tx_head*" TO CLKNET "spi_clk";
+BLOCK PATH FROM CELL "virtual_top/minimig/gen_nanoport.nanoport/tx_head*" TO ASIC "virtual_top/minimig/gen_nanoport.nanoport/tx_hi_tx_hi_0_0" PIN "*";
+BLOCK PATH FROM CELL "virtual_top/minimig/gen_nanoport.nanoport/tx_head*" TO ASIC "virtual_top/minimig/gen_nanoport.nanoport/tx_lo_tx_lo_0_0" PIN "*";
 BLOCK PATH TO CELL "osd_reset_sync[0]";
 BLOCK PATH TO CELL "flash_abort_sync[0]";
 BLOCK PATH TO CELL "companion/boot_ready_sync[0]";
