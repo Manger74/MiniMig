@@ -15,6 +15,7 @@ module m68881_eu
 	parameter bit SAVESTATE = 1'b1
 ) (
 	input  wire          clk_sys,
+	input  wire          ce,
 	input  wire          reset,
 
 	input  wire          begin_op,   // a new instruction starts (FPSR staging clears)
@@ -218,11 +219,20 @@ module m68881_eu
 	wire        k_fwd = q && ln[64] && ln[66] && ln[58] && !ln[70];
 	wire [7:0]  k_eff = k_fwd ? cb : k;
 
+	// Root step, see the shifter below.
+	wire         root      = ln[39];
+	wire         root_full = root && ls[33];
+
 	// NORTH: constants (page 0) or the atan, log and gain coefficient pages.
-	wire [1:0]  north_page = !ln[2] ? 2'd0 : (fmt == 2'd2) ? 2'd2 : ln[1] ? 2'd3 : 2'd1;
+	// The ROM is read with ce, at the end of the Q slot, and used at the end of
+	// the P slot. So it takes the selector and format this slot is about to load.
+	wire [6:0]  north_sel  = (q && ln[0]) ? cb[6:0] : selector;
+	wire        fmt_load   = !root_full && ln[56] && ls[57] && (ln[57] != ln[58]);
+	wire [1:0]  north_fmt  = fmt_load ? cb[1:0] : fmt;
+	wire [1:0]  north_page = !ln[2] ? 2'd0 : (north_fmt == 2'd2) ? 2'd2 : ln[1] ? 2'd3 : 2'd1;
 	wire [66:0] north_raw;
 	wire [15:0] north_exp;
-	m68881_north north (.clk_sys, .sel(selector), .page(north_page), .raw(north_raw), .exp(north_exp));
+	m68881_north north (.clk_sys, .rd(ce), .sel(north_sel), .page(north_page), .raw(north_raw), .exp(north_exp));
 	wire [66:0] north_val = (!ln[2] && ln[1]) ? {north_exp[15], north_exp, 50'd0} : north_raw;
 
 	// Port read (P only).
@@ -294,8 +304,6 @@ module m68881_eu
 	wire         prev_c = q ? prev_p[2] : q_flags[2];
 	// Root step: the previous slot's carry enters SL at bit 2; with n33 the
 	// slot only forms the next radicand pair and trial.
-	wire         root      = ln[39];
-	wire         root_full = root && ls[33];
 	wire [66:0]  sl_eff    = root ? ({SL[65:0], 1'b0} | {64'd0, prev_c, 2'b00}) : SL;
 	wire [66:0]  root_t    = ((prev_c ? au : ATEMP) << 2) | {65'd0, SR[66:65]};
 	wire         booth     = ls[91] && ls[86] && ls[12] && ls[14] && scan;
@@ -730,7 +738,7 @@ module m68881_eu
 						aconst <= cb;
 					if (!q && ln[80])
 						mode_byte <= cb;
-					if (ln[56] && ls[57] && (ln[57] != ln[58]))
+					if (fmt_load)
 						fmt <= cb[1:0];
 
 					// F and J: bus capture, then CBUS load.

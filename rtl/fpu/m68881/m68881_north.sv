@@ -1,13 +1,12 @@
 // Generated from the NORTH ROM extract of Kitrinx/MC68881 (m68881_north.sv
 // at 23f9b6a). Same contents as the original combinational ROM, but in block
-// RAM: the outputs follow the inputs one clock later. The selector is written
-// at the end of a Q slot and the ROM is read at the end of the following P
-// slot, two clocks later with ce on every other clock.
+// RAM: read at the end of a slot, for use in the following one.
 // Page 0: constants, a 67-bit word and a signed 16-bit exponent field per
 // selector; undefined selectors read zero. Pages 1-3: the atan, log and gain
 // coefficient tables; the selector saturates at the last entry.
 module m68881_north (
 	input  wire         clk_sys,
+	input  wire         rd,
 	input  wire  [6:0]  sel,
 	input  wire  [1:0]  page,
 	output wire  [66:0] raw,
@@ -23,7 +22,7 @@ module m68881_north (
 	wire [7:0] addr = {page, !sel[6] ? sel[5:0] : (page == 2'd0) ? 6'd16 : 6'd63};
 
 	always_ff @(posedge clk_sys) begin
-		case (addr)
+		if (rd) case (addr)
 			8'd0: rom_q <= {16'h0000, 67'h3243f6a8885a308d3};
 			8'd1: rom_q <= {16'h8000, 67'h7f000341000000000};
 			8'd2: rom_q <= {16'h0000, 67'h7fe00281c00000000};

@@ -57,8 +57,8 @@ module m68881_seq
 	output wire          tick,       // a CLK of the running word ends this clock
 
 	output wire [9:0]    pc,
-	output logic [24:0]  uword,
-	output logic [123:0] nword,
+	output wire  [24:0]  uword,
+	output wire  [123:0] nword,
 	output wire          valid,    // uword and nword belong to pc
 	output wire          step,     // the word at pc retired
 	output wire          busy,
@@ -72,18 +72,15 @@ module m68881_seq
 
 	seq_state_t st;
 
-	// The ROMs read the address pc takes at this edge, and their outputs are
-	// registered, so the words reach the datapath from flip-flops a clock later,
-	// exactly when they did when the ROMs read pc itself.
+	// The ROMs read the address pc takes at this edge. Their outputs reach the
+	// datapath directly: a word is fetched one clock before st.fetched, and
+	// slots end with ce on every other clock, so the outputs always have two
+	// clocks to settle. See the multicycle constraints of the board project.
+	// The read enable keeps the address from being sampled in between.
 	logic [9:0]   pc_next;
-	logic [24:0]  uword_rom;
-	logic [123:0] nword_rom;
-	m68881_urom urom (.clk_sys, .rd(1'b1), .addr(pc_next), .q(uword_rom));
-	m68881_nrom #(.PARITY_PAIRING(PARITY_PAIRING)) nrom (.clk_sys, .rd(1'b1), .addr(pc_next), .q(nword_rom));
-	always_ff @(posedge clk_sys) begin
-		uword <= uword_rom;
-		nword <= nword_rom;
-	end
+	wire          rom_rd = reset || ce || go || resume;
+	m68881_urom urom (.clk_sys, .rd(rom_rd), .addr(pc_next), .q(uword));
+	m68881_nrom #(.PARITY_PAIRING(PARITY_PAIRING)) nrom (.clk_sys, .rd(rom_rd), .addr(pc_next), .q(nword));
 
 	function automatic logic ln(input logic [123:0] w, input int j);
 		ln = w[123 - j];

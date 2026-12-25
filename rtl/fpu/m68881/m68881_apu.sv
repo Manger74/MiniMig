@@ -149,7 +149,7 @@ module m68881_apu
 	);
 
 	m68881_eu #(.SAVESTATE(SAVESTATE)) eu (
-		.clk_sys, .reset,
+		.clk_sys, .ce, .reset,
 		.begin_op(start || at_check || restore_req), .fresh(start), .flush(cancel), .tick, .slot_p, .pc, .uword, .nword,
 		.cmd(cmd_r), .fpcr, .fpsr, .a2_phase(phase == PH_A2 && !to_a3),
 		.frame_mode(frame), .frame_begin(at_check), .img_top(img[5]),

@@ -206,3 +206,8 @@ set_max_delay 17.0 -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.reset28}] 
 set_max_delay 34.0 -from [get_cells -regexp {virtual_top\.tg68k\.pf68K_Kernel_inst\..*}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\..*}]
 set_max_delay 25.0 -from [get_cells -regexp {virtual_top\.tg68k\.pf68K_Kernel_inst\.cp_rdata.*}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\..*}]
 set_max_delay 34.0 -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\..*}] -to [get_cells -regexp {virtual_top\.tg68k\.pf68K_Kernel_inst\..*}]
+
+# FPU datapath: slots end with ce, on every other clk_28m. Everything but
+# out_full changes at least two clocks before it is used.
+set_multicycle_path -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.(eu\..*|seq\.nrom\..*|seq\.urom\..*|seq\.st.*(half|k).*|cmd_r.*)}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.(eu|seq)\..*}] 2
+set_multicycle_path -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.eu\.out_full.*}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.(eu|seq)\..*}] 1

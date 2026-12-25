@@ -5,7 +5,7 @@ The FPU answers coprocessor ID 1 when the OSD CPU setting is a 68020; with a 680
 
 | File | Purpose |
 |---|---|
-| `m68881/` | [Kitrinx/MC68881](https://github.com/Kitrinx/MC68881) at 23f9b6a, MIT license. Unmodified except `m68881_north.sv`: the constant ROM is in block RAM, read one clock later (clock port added in `m68881_eu.sv`) |
+| `m68881/` | [Kitrinx/MC68881](https://github.com/Kitrinx/MC68881) at 23f9b6a, MIT license. Changed: the NORTH constant ROM is in block RAM, and the microcode ROMs feed the datapath without an extra register, so every datapath path has two clocks (`m68881_seq.sv`, `m68881_eu.sv`, `m68881_north.sv`). Cycle timing is the same |
 | `tg68k_fpu.sv` | Coprocessor dialogue, effective addresses and exceptions. Contains the FPU, runs on `clk_28m` |
 | `tg68k_fpu_sync.sv` | Connects the sequencer to the CPU on `clk_sys` (four times `clk_28m`) |
 | `TG68KdotC_Kernel.vhd`, `TG68K_Pack.vhd` | `rtl/tg68k` files plus the coprocessor interface and stack frame 9 |
