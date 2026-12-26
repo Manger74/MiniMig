@@ -209,5 +209,17 @@ set_max_delay 34.0 -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\
 
 # FPU datapath: slots end with ce, on every other clk_28m. Everything but
 # out_full changes at least two clocks before it is used.
-set_multicycle_path -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.(eu\..*|seq\.nrom\..*|seq\.urom\..*|seq\.st.*(half|k).*|cmd_r.*)}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.(eu|seq)\..*}] 2
-set_multicycle_path -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.eu\.out_full.*}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.(eu|seq)\..*}] 1
+set_multicycle_path -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.eu\..*}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.eu\..*}] 2
+set_multicycle_path -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.eu\..*}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.seq\..*}] 2
+set_multicycle_path -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.seq\.nrom\..*}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.eu\..*}] 2
+set_multicycle_path -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.seq\.nrom\..*}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.seq\..*}] 2
+set_multicycle_path -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.seq\.urom\..*}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.eu\..*}] 2
+set_multicycle_path -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.seq\.urom\..*}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.seq\..*}] 2
+set_multicycle_path -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.seq\.st.*half.*}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.eu\..*}] 2
+set_multicycle_path -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.seq\.st.*half.*}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.seq\..*}] 2
+set_multicycle_path -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.seq\.st.*k.*}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.eu\..*}] 2
+set_multicycle_path -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.seq\.st.*k.*}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.seq\..*}] 2
+set_multicycle_path -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.cmd_r.*}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.eu\..*}] 2
+set_multicycle_path -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.cmd_r.*}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.seq\..*}] 2
+set_multicycle_path -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.eu\.out_full.*}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.eu\..*}] 1
+set_multicycle_path -from [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.eu\.out_full.*}] -to [get_cells -regexp {virtual_top\.tg68k\.fpu\.sequencer\.fpu\.apu\.seq\..*}] 1
